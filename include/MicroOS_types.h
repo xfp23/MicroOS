@@ -149,7 +149,12 @@ typedef struct {
     char *name;                   // Task name
     void (*MessageEventFunction)(const MicroOSQueue_Message_t *);
     MicroOSQueue_Message_t Userdata;               // Pointer to user data
+#if MICROOS_USE_MEM
+    MicroOSQueue_Handle_t queue;
+#else
     MicroOSQueue_Obj_t queue;
+#endif
+
 }MicroOS_MessageEvent_Sub_t;
 
 typedef struct

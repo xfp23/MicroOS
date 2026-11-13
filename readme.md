@@ -21,7 +21,7 @@ Key features:
 * No dynamic memory anywhere in the library (no `malloc`), suitable for MCUs with small RAM/Flash and for safety-critical (e.g. automotive) codebases.
 
 
-**Version:** `2.2.1`
+**Version:** `2.3.0`
 
 ---
 

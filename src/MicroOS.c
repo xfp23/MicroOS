@@ -504,6 +504,47 @@ static void MicroOS_MessageEvent_Init()
     OSMessageEvent.MessageNum = 0;
 }
 
+#if MICROOS_USE_MEM
+MicroOS_Status_t MicroOS_RegisterMessageEvent(uint8_t id, const char *name, MicroOSQueue_EventFunction_t function, uint32_t depth, uint32_t single_size)
+{
+    if (id >= MICROOS_MESSAGEEVENT_SIZE)
+    {
+        return MICROOS_ERROR;
+    }
+
+    if (OSMessageEvent.MessageNum >= MICROOS_MESSAGEEVENT_SIZE)
+    {
+        return MICROOS_ERROR;
+    }
+
+    MICROOS_CHECK_PTR(function);
+
+    if (OSMessageEvent.Event[id].IsUsed)
+    {
+        return MICROOS_BUSY;
+    }
+
+    MicroOSQueue_Conf_t conf = {0};
+    conf.depth = depth;
+    conf.single_msg_size = single_size;
+
+    if (MicroOSQueue_Init(&OSMessageEvent.Event[id].queue, &conf) != MICROOS_OK)
+    {
+        return MICROOS_ERROR;
+    }
+
+    OSMessageEvent.MessageNum++;
+    OSMessageEvent.Event[id].MessageEventFunction = function;
+    OSMessageEvent.Event[id].name = (char *)name;
+    OSMessageEvent.Event[id].IsUsed = true;
+    OSMessageEvent.Event[id].IsRunning = true;
+    memset(&OSMessageEvent.Event[id].Userdata, 0, sizeof(MicroOSQueue_Message_t));
+
+    OSMessageEvent.Event[id].Userdata.data = MicroMem_Alloc(1, single_size);
+
+    return MICROOS_OK;
+}
+#else
 MicroOS_Status_t MicroOS_RegisterMessageEvent(uint8_t id, const char *name, MicroOSQueue_EventFunction_t function)
 {
     if (id >= MICROOS_MESSAGEEVENT_SIZE)
@@ -533,7 +574,9 @@ MicroOS_Status_t MicroOS_RegisterMessageEvent(uint8_t id, const char *name, Micr
 
     return MICROOS_OK;
 }
+#endif
 
+#if !MICROOS_USE_MEM
 MicroOS_Status_t MicroOS_DeleteMessageEvent(uint8_t id)
 {
     if (id >= MICROOS_MESSAGEEVENT_SIZE)
@@ -549,6 +592,7 @@ MicroOS_Status_t MicroOS_DeleteMessageEvent(uint8_t id)
 
     return MICROOS_OK;
 }
+#endif
 
 MicroOS_Status_t MicroOS_TriggerMessageEvent(uint8_t id, const void *data, size_t data_len)
 {
@@ -561,8 +605,11 @@ MicroOS_Status_t MicroOS_TriggerMessageEvent(uint8_t id, const void *data, size_
     {
         return MICROOS_BUSY;
     }
-
+#if MICROOS_USE_MEM
+    MicroOS_Status_t ret = MicroOSQueue_Push(OSMessageEvent.Event[id].queue, data, data_len);
+#else
     MicroOS_Status_t ret = MicroOSQueue_Push(&OSMessageEvent.Event[id].queue, data, data_len);
+#endif
 
     if (ret != MICROOS_OK)
     {
@@ -603,7 +650,12 @@ uint32_t MicroOS_GetSizeMessageEvent(uint8_t id)
         return MICROOS_ERROR;
     }
 
-    return OSMessageEvent.Event[id].queue.size;
+    // return OSMessageEvent.Event[id].queue->size;
+#if MICROOS_USE_MEM
+    return MicroOSQueue_Size(OSMessageEvent.Event[id].queue);
+#else
+    return MicroOSQueue_Size(&OSMessageEvent.Event[id].queue);
+#endif
 }
 
 static void MicroOS_MessageEventDispatch(void)
@@ -621,13 +673,20 @@ static void MicroOS_MessageEventDispatch(void)
         {
             continue;
         }
-
+#if MICROOS_USE_MEM
+        if (MicroOSQueue_IsEmpty(evt->queue))
+#else
         if (MicroOSQueue_IsEmpty(&evt->queue))
+#endif
         {
             continue;
         }
 
+#if MICROOS_USE_MEM
+        if (MicroOSQueue_Pop(evt->queue, evt->Userdata.data, &evt->Userdata.len) == MICROOS_OK)
+#else
         if (MicroOSQueue_Pop(&evt->queue, evt->Userdata.data, &evt->Userdata.len) == MICROOS_OK)
+#endif
         {
             OSMessageEvent.CurrentMessageEventId = i;
             evt->MessageEventFunction(&evt->Userdata);

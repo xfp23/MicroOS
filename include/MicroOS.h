@@ -181,6 +181,9 @@ extern MicroOS_Status_t MicroOS_ResetTask(uint8_t id);
 extern MicroOS_Status_t MicroOS_DeleteTask(uint8_t id);
 
 #if MICROOS_MESSAGEEVENT_ENABLE
+extern MicroOS_Status_t MicroOS_RegisterMessageEvent(uint8_t id, const char *name, MicroOSQueue_EventFunction_t function, uint32_t depth, uint32_t single_size);
+#if MICROOS_USE_MEM
+#else
 /**
  * @brief Registers a new Message event or updates an existing one.
  *
@@ -190,7 +193,9 @@ extern MicroOS_Status_t MicroOS_DeleteTask(uint8_t id);
  * @return MicroOS_Status_t
  */
 extern MicroOS_Status_t MicroOS_RegisterMessageEvent(uint8_t id, const char *name, MicroOSQueue_EventFunction_t function);
+#endif
 
+#if !MICROOS_USE_MEM
 /**
  * @brief Delete the task with the specified ID
  *
@@ -198,6 +203,8 @@ extern MicroOS_Status_t MicroOS_RegisterMessageEvent(uint8_t id, const char *nam
  * @return MicroOS_Status_t
  */
 extern MicroOS_Status_t MicroOS_DeleteMessageEvent(uint8_t id);
+#endif
+
 
 /**
  * @brief Triggers an Message Event event, marking it to be executed in the scheduler loop.
