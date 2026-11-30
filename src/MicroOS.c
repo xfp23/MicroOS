@@ -542,6 +542,11 @@ MicroOS_Status_t MicroOS_RegisterMessageEvent(uint8_t id, const char *name, Micr
 
     OSMessageEvent.Event[id].Userdata.data = MicroMem_Alloc(1,single_size);
 
+    if(OSMessageEvent.Event[id].Userdata.data == NULL)
+    {
+        return MICROOS_ERROR;
+    }
+
     return MICROOS_OK;
 }
 #else
