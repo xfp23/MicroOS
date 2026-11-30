@@ -540,7 +540,7 @@ MicroOS_Status_t MicroOS_RegisterMessageEvent(uint8_t id, const char *name, Micr
     OSMessageEvent.Event[id].IsRunning = true;
     memset(&OSMessageEvent.Event[id].Userdata, 0, sizeof(MicroOSQueue_Message_t));
 
-    OSMessageEvent.Event[id].Userdata.data = MicroMem_Alloc(1, single_size);
+    OSMessageEvent.Event[id].Userdata.data = MicroMem_Alloc(1,single_size);
 
     return MICROOS_OK;
 }

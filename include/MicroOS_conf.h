@@ -23,9 +23,9 @@ extern "C"
  *============================================================================*/
 
 /** MicroOS version */
-#define MICROOS_VERSION                 "2.3.0"
+#define MICROOS_VERSION                 "2.2.1"
 
-#define MICROOS_USE_MEM                  1u 
+#define MICROOS_USE_MEM 					1U
 
 /*==============================================================================
  * System Configuration
@@ -70,7 +70,6 @@ extern "C"
 /** Maximum number of Message Events */
 #define MICROOS_MESSAGEEVENT_SIZE             10U
 
-#if !MICROOS_USE_MEM
 
 /*==============================================================================
  * Queue Module
@@ -82,15 +81,13 @@ extern "C"
 /** Maximum payload size of a single message (bytes) */
 #define MICROOS_QUEUE_SINGLE_MSG_SIZE         8U
 
-#endif
-
 
 /*==============================================================================
  * Subscription Module
  *============================================================================*/
 
 /** Enable Subscription module (0: Disable, 1: Enable) */
-#define MICROOS_SUBSCRIPTION_ENABLE           1U
+#define MICROOS_SUBSCRIPTION_ENABLE           0U
 
 /** Maximum number of topics */
 #define MICROOS_TOPIC_SIZE                    5U

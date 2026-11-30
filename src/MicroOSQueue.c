@@ -3,6 +3,11 @@
 #include "string.h"
 
 #if MICROOS_USE_MEM
+// 结构体里:
+//   volatile uint32_t head;
+//   volatile uint32_t tail;
+//   uint32_t size;            // 槽位数 = depth + 1,创建后不再修改
+//   uint32_t single_msg_size;
 
 MicroOS_Status_t MicroOSQueue_Init(MicroOSQueue_Handle_t *handle, MicroOSQueue_Conf_t *conf)
 {
@@ -11,7 +16,6 @@ MicroOS_Status_t MicroOSQueue_Init(MicroOSQueue_Handle_t *handle, MicroOSQueue_C
 
     if (conf->depth == 0 || conf->single_msg_size == 0)
         return MICROOS_INVALID_PARAM;
-
     if (*handle != NULL)
         return MICROOS_ALREADY_EXIST;
 
@@ -87,7 +91,7 @@ MicroOS_Status_t MicroOSQueue_Pop(MicroOSQueue_Handle_t h, void *data, size_t *s
 uint32_t MicroOSQueue_Size(MicroOSQueue_Handle_t h)
 {
     if (!h) return 0;
-    return (h->tail + h->size - h->head) % h->size;
+    return (h->tail + h->size - h->head) % h->size;   // 当前元素个数
 }
 #else
 MicroOS_Status_t MicroOSQueue_Init(MicroOSQueue_Obj_t *obj)
