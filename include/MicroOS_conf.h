@@ -23,9 +23,9 @@ extern "C"
  *============================================================================*/
 
 /** MicroOS version */
-#define MICROOS_VERSION                 "2.2.1"
+#define MICROOS_VERSION                 "2.2.2"
 
-#define MICROOS_USE_MEM 					1U
+#define MICROOS_USE_MEM 					0U
 
 /*==============================================================================
  * System Configuration

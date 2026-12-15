@@ -233,6 +233,30 @@ extern MicroOS_Status_t MicroOS_SuspendMessageEvent(uint8_t id);
 extern MicroOS_Status_t MicroOS_ResumeMessageEvent(uint8_t id);
 
 /**
+ * @brief Pauses the dispatching of a Message Event.
+ *
+ * @note Pausing dispatch only prevents queued messages from being
+ *       dispatched and executed. New messages can still be enqueued
+ *       normally. Pending messages will remain in the queue until
+ *       dispatching is resumed.
+ *
+ * @param id Message Event ID
+ * @return MicroOS_Status_t
+ */
+extern MicroOS_Status_t MicroOS_PauseMessageEventDispatch(uint8_t id);
+
+/**
+ * @brief Resumes the dispatching of a previously paused Message Event.
+ *
+ * @note Once resumed, pending messages in the queue will be dispatched
+ *       normally in FIFO order.
+ *
+ * @param id Message Event ID
+ * @return MicroOS_Status_t
+ */
+extern MicroOS_Status_t MicroOS_ResumeMessageEventDispatch(uint8_t id);
+
+/**
  * @brief Get the Message Event Size for ID
  * 
  * @param id Message Event ID

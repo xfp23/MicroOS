@@ -146,6 +146,7 @@ typedef struct {
     // (O1)查找,数组索引就是ID，因为消息需要memecpy就已经很重了，如果再加个O(n),会浪费cpu
     bool IsUsed;                  // Indicates if the task is currently in use
     volatile bool IsRunning;               // Indicates if the task is currently running
+    volatile bool IsDispatch;          // Is Dispath main loop
     char *name;                   // Task name
     void (*MessageEventFunction)(const MicroOSQueue_Message_t *);
     MicroOSQueue_Message_t Userdata;               // Pointer to user data

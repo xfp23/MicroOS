@@ -497,7 +497,7 @@ static void MicroOS_DispatchAllEvents(void)
 }
 
 #if MICROOS_MESSAGEEVENT_ENABLE
-static void MicroOS_MessageEvent_Init()
+static void MicroOS_MessageEvent_Init(void)
 {
     OSMessageEvent.CurrentMessageEventId = 0;
     OSMessageEvent.MaxMessage = MICROOS_MESSAGEEVENT_SIZE;
@@ -574,6 +574,7 @@ MicroOS_Status_t MicroOS_RegisterMessageEvent(uint8_t id, const char *name, Micr
     OSMessageEvent.Event[id].name = (char *)name;
     OSMessageEvent.Event[id].IsUsed = true;
     OSMessageEvent.Event[id].IsRunning = true;
+    OSMessageEvent.Event[id].IsDispatch = true;
     memset(&OSMessageEvent.Event[id].Userdata, 0, sizeof(MicroOSQueue_Message_t));
     MicroOSQueue_Init(&OSMessageEvent.Event[id].queue);
 
@@ -674,10 +675,16 @@ static void MicroOS_MessageEventDispatch(void)
             continue;
         }
 
+        if(!(evt->IsDispatch))
+        {
+            continue;
+        }
+
         if (!evt->MessageEventFunction)
         {
             continue;
         }
+
 #if MICROOS_USE_MEM
         if (MicroOSQueue_IsEmpty(evt->queue))
 #else
@@ -699,6 +706,30 @@ static void MicroOS_MessageEventDispatch(void)
     }
 }
 #endif
+
+MicroOS_Status_t MicroOS_PauseMessageEventDispatch(uint8_t id)
+{
+    if (id >= MICROOS_MESSAGEEVENT_SIZE)
+    {
+        return MICROOS_ERROR;
+    }
+
+    OSMessageEvent.Event[id].IsDispatch = false;
+
+    return MICROOS_OK;
+}
+
+MicroOS_Status_t MicroOS_ResumeMessageEventDispatch(uint8_t id)
+{
+    if (id >= MICROOS_MESSAGEEVENT_SIZE)
+    {
+        return MICROOS_ERROR;
+    }
+
+    OSMessageEvent.Event[id].IsDispatch = true;
+
+    return MICROOS_OK;
+}
 
 #if MICROOS_SUBSCRIPTION_ENABLE
 
