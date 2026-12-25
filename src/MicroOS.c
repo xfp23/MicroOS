@@ -1017,7 +1017,7 @@ MicroOS_Status_t MicroOS_OSTimer_Create(uint8_t id, MicroOS_TimerFunction_t time
     MICROOS_CHECK_OSTIMER_ID(id);
     MICROOS_CHECK_PTR(timerFunction);
 
-    if (OSTimer.timer->is_valid)
+    if (OSTimer.timer[id].is_valid)
     {
         return MICROOS_ALREADY_EXIST;
     }
