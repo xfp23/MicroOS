@@ -36,6 +36,8 @@ static void MicroOS_DispatchAllEvents(void);
 
 static void MicroOS_OSdelay_Scheduler(void);
 
+static void MicroOS_DispatchSleepTask(void);
+
 #if MICROOS_MESSAGEEVENT_ENABLE
 
 static MicroOS_MessageEvent_t OSMessageEvent = {0};
@@ -101,14 +103,11 @@ void MicroOS_StartScheduler(void)
                 continue;
 
             uint32_t currentTime = MicroOS_Task_Handle->TickCount;
-
-            if (t->IsSleeping && (currentTime - t->LastRunTime) >= t->SleepTicks)
-            {
-                t->IsSleeping = false;
-                t->SleepTicks = 0;
-            }
+            
             if (t->IsSleeping)
+            {
                 continue;
+            }
 
             if ((uint32_t)(currentTime - t->LastRunTime) >= t->Tick)
             {
@@ -126,6 +125,7 @@ void MicroOS_TickHandler(void)
     MicroOS_Task_Handle->TickCount++;
     MicroOS_OSTimer_Dispatch();
     MicroOS_OSdelay_TickHandler();
+    MicroOS_DispatchSleepTask();
 }
 
 uint32_t MicroOS_GetTick(void)
@@ -237,6 +237,11 @@ MicroOS_Status_t MicroOS_SleepTask(uint8_t id, uint32_t Ticks)
     if (!MicroOS_Task_Handle->Tasks[id].IsUsed)
     {
         return MICROOS_NOT_INITIALIZED;
+    }
+
+    if (MicroOS_Task_Handle->Tasks[id].IsSleeping)
+    {
+        return MICROOS_BUSY;
     }
 
     MicroOS_Task_Handle->Tasks[id].IsSleeping = true;
@@ -496,6 +501,29 @@ static void MicroOS_DispatchAllEvents(void)
     }
 }
 
+static void MicroOS_DispatchSleepTask(void)
+{
+    for (size_t i = 0; i < MicroOS_Task_Handle->TaskNum; i++)
+    {
+        volatile MicroOS_Task_Sub_t *t = &MicroOS_Task_Handle->Tasks[i];
+
+        if (!t->IsUsed || !t->IsSleeping)
+        {
+            continue;
+        }
+
+        if (t->SleepTicks > 0U)
+        {
+            t->SleepTicks--;
+        }
+
+        if (t->SleepTicks == 0U)
+        {
+            t->IsSleeping = false;
+        }
+    }
+}
+
 #if MICROOS_MESSAGEEVENT_ENABLE
 static void MicroOS_MessageEvent_Init(void)
 {
@@ -540,9 +568,9 @@ MicroOS_Status_t MicroOS_RegisterMessageEvent(uint8_t id, const char *name, Micr
     OSMessageEvent.Event[id].IsRunning = true;
     memset(&OSMessageEvent.Event[id].Userdata, 0, sizeof(MicroOSQueue_Message_t));
 
-    OSMessageEvent.Event[id].Userdata.data = MicroMem_Alloc(1,single_size);
+    OSMessageEvent.Event[id].Userdata.data = MicroMem_Alloc(1, single_size);
 
-    if(OSMessageEvent.Event[id].Userdata.data == NULL)
+    if (OSMessageEvent.Event[id].Userdata.data == NULL)
     {
         return MICROOS_ERROR;
     }
@@ -675,7 +703,7 @@ static void MicroOS_MessageEventDispatch(void)
             continue;
         }
 
-        if(!(evt->IsDispatch))
+        if (!(evt->IsDispatch))
         {
             continue;
         }
